@@ -1,0 +1,302 @@
+
+*{
+    margin: 0%;
+    padding: 0%;
+    box-sizing: border-box;
+
+}
+html,body{
+    width: 100%;
+    height: 100%;
+    margin: 0%;
+    padding: 0%;
+    box-sizing: border-box;
+    background-color: antiquewhite;
+    color: #111;
+    transition: background-color 0.3s ease;
+    scroll-behavior: smooth;
+}
+/* Dark mode main background */
+body.dark-mode {
+    background: #121212;
+    color: #f0f0f0;
+  }
+  
+  /* Dark mode links */
+  body.dark-mode a {
+    color: #f0f0f0;
+  }
+  
+  /* Dark mode for sections */
+  body.dark-mode #NANA,
+  body.dark-mode .books,
+  body.dark-mode #book2info,
+  body.dark-mode #book2,
+  body.dark-mode .book1 {
+    background-color: #1e1e1e;
+    color: #f0f0f0;
+  }
+  
+  /* Dark mode images slightly dim */
+  body.dark-mode img {
+    filter: brightness(0.9);
+  }
+  
+  /* Fix: Add background color to the entire page content */
+  body.dark-mode #devlinks,
+  body.dark-mode header,
+  body.dark-mode nav,
+  body.dark-mode #info {
+    background-color: #1e1e1e;
+  }
+  
+  /* Bonus: Modal background also dark */
+  body.dark-mode .modal {
+    background-color: rgba(0, 0, 0, 0.9);
+  }
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #343a40;
+    color: white;
+    padding: 10px 20px;
+}
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  
+.nav-links a, #darkToggle {
+    color: white;
+    margin-left: 20px;
+    text-decoration: none;
+}
+.nav-links a:hover {
+    color: #ffc107;
+}
+
+
+header{
+    margin-top: 20px;
+    width: 100%;
+    height: 30px;
+    display: flex;
+    justify-content:space-evenly;
+    color:black;
+    font-family:Arial, Helvetica, sans-serif;
+    font-size: large;
+}
+#devlinks{
+    width: 100%;
+    height: 30px;
+    display: flex;
+    justify-content: space-between;
+    font-size: larger;
+    font-weight: 300;
+}
+#info{
+    display: flex;
+    justify-content: center;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    font-size: large;
+    font-weight: 300;
+}
+#NANA h1{
+    width: 100%;
+    margin-top: 10px;
+    height: 40px;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    font-size: large;
+    font-weight: 300;
+    display: flex;
+    justify-content: center;
+}
+#NANA h2{
+    display: flex;
+    justify-content:center;
+    margin-bottom: 20px;
+}
+#NANA img{
+    margin-top: 10px;
+    float: left;
+    clip-path: circle(40%);
+    shape-outside: circle(50%);
+
+}
+.book-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    padding: 20px;
+  }
+.books {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+}
+.book-card a:hover img, #book2 a:hover img {
+    transform: scale(1.05);
+}
+
+.books h1{
+    margin-top: 50px;
+    margin-left: 50px;
+}
+.books h2{
+   margin-top: 170px;
+}
+.book-card, #book2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    padding: 20px;
+    width: 100%;
+}
+.book-card img, #book2 img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+}
+#book2info {
+    width: 100%;
+    text-align: center;
+    margin: 40px 0 20px;
+}
+  .book-title {
+    text-align: center;
+    font-size: 16px;
+    margin-top: 8px;
+    font-weight: 500;
+    font-family: Roboto, sans-serif;
+}
+@media (max-width: 768px) {
+    .book-card, #book2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .book-card, #book2 {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    left: 0; top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background: rgba(0,0,0,0.8);
+}
+.modal-content {
+    display: block;
+    margin: 5% auto;
+    max-width: 80%;
+}
+
+
+
+/*bibi ka page*/
+#Beti h1{
+    width: 100%;
+    margin-top: 10px;
+    height: 30px;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    font-size: large;
+    font-weight: 300;
+    display: flex;
+    justify-content:center;
+}
+#Beti h2{
+    display: flex;
+    justify-content:flex-start;
+    margin-bottom: 20px;
+}
+#Bibi img{
+    width: 70%;
+    margin-top: 10px;
+    float: left;
+    clip-path: circle(40%);
+    shape-outside: circle(45%);
+}
+/*mula ali*/
+#bahi2 img{
+    width: 70%;
+    margin-top: 10px;
+    float: left;
+    clip-path: circle(40%);
+    shape-outside: circle(45%);
+}
+/*mula hassan*/
+a{
+    text-decoration: none;
+}
+#hassan{
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+#hassan2 img{
+    width: 70%;
+    margin-top: 10px;
+    float: left;
+    clip-path: circle(40%);
+    shape-outside: circle(45%);
+}
+/*mula hussain*/
+#hussain2 img{
+    width: 70%;
+    margin-top: 10px;
+    float: left;
+    clip-path: circle(40%);
+    shape-outside: circle(45%);
+}
+
+/*mula abbas*/
+
+#Abbas1 img{
+    width: 70%;
+    margin-top: 15px;
+    float: left;
+    clip-path: circle(40%);
+    shape-outside: circle(45%);
+}
+#Abbas h1,h2{
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-evenly;
+}
+#backToTop {
+    display: none;
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 99;
+    font-size: 20px;
+    background-color: #343a40;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: opacity 0.3s;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  }
+  #backToTop:hover {
+    background-color: #ffc107;
+    color: black;
+  }
+  body.dark-mode #book2 img:hover,
+body.dark-mode .book-card img:hover {
+    filter: brightness(1.2);
+    box-shadow: 0 0 8px #fff;
+}

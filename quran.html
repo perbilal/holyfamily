@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quran Reader</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: 'Scheherazade New', serif;
+      background: linear-gradient(to bottom, #f9f8f2, #e4e2d9);
+      color: #2f2f2f;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.7;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      color: #236e4b;
+      margin-bottom: 30px;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: auto;
+      background: #fffdf7;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 1rem;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      outline: none;
+    }
+
+    .search-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .search-group input {
+      flex: 2;
+      min-width: 150px;
+    }
+
+    .search-group button {
+      flex: 1;
+      min-width: 100px;
+    }
+
+    button {
+      background-color: #236e4b;
+      color: white;
+      padding: 10px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      width: auto;
+    }
+
+    button:hover {
+      background-color: #1b5a3c;
+    }
+
+    #surah-content {
+      margin-top: 25px;
+      border-top: 1px solid #ccc;
+      padding-top: 20px;
+      background: #f5f5f5;
+      border-radius: 10px;
+    }
+
+    .ayah {
+      font-size: 1.2rem;
+      direction: rtl;
+      text-align: right;
+      margin-bottom: 15px;
+      color: #333;
+      border-bottom: 1px dashed #ddd;
+      padding-bottom: 8px;
+    }
+
+    .translation {
+      direction: ltr;
+      text-align: left;
+      font-size: 1rem;
+      color: #555;
+      margin-top: 5px;
+      margin-bottom: 10px;
+    }
+
+    audio {
+      margin: 10px 0;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <h1>📖 Quran Reader</h1>
+
+  <div class="container">
+    <select id="surah-select"></select>
+
+    <div class="search-group">
+      <input type="number" id="search-surah" placeholder="Enter Surah number (1-114)">
+      <button onclick="searchSurah()">Search</button>
+    </div>
+
+    <button onclick="loadSurah()">Read Selected Surah</button>
+    <button onclick="loadLastSurah()">📌 Last Read Surah</button>
+
+    <div id="surah-content"></div>
+  </div>
+
+  <script>
+    let allSurahs = [];
+    let recitationAudio;
+    let isPaused = false;
+  
+    async function fetchSurahs() {
+      const res = await fetch('https://api.alquran.cloud/v1/surah');
+      const data = await res.json();
+      allSurahs = data.data;
+  
+      const select = document.getElementById('surah-select');
+      select.innerHTML = '';
+  
+      allSurahs.forEach(surah => {
+        const option = document.createElement('option');
+        option.value = surah.number;
+        option.textContent = `${surah.number}. ${surah.englishName} (${surah.name})`;
+        select.appendChild(option);
+      });
+  
+      // Set to last read if exists
+      const last = localStorage.getItem("lastSurah");
+      if (last) {
+        select.value = last;
+        loadSurah(last);
+      }
+    }
+  
+    async function loadSurah(surahNumber = null) {
+      const number = surahNumber || document.getElementById('surah-select').value;
+      localStorage.setItem("lastSurah", number);
+  
+      const arabicRes = await fetch(`https://api.alquran.cloud/v1/surah/${number}/ar.alafasy`);
+      const englishRes = await fetch(`https://api.alquran.cloud/v1/surah/${number}/en.asad`);
+  
+      const arabicData = await arabicRes.json();
+      const englishData = await englishRes.json();
+  
+      const surahContent = document.getElementById('surah-content');
+      surahContent.innerHTML = `
+        <h2 style="text-align:center; color:#236e4b;">${arabicData.data.name} (${arabicData.data.englishName})</h2>
+  
+        <div style="text-align:center; margin-bottom:15px;">
+          <button onclick="startRecitation()">▶️ Start Recitation</button>
+          <button id="pause-btn" onclick="togglePause()" disabled>⏸ Pause</button>
+  
+          <br><br>
+          <label for="volume-slider">🔉 Volume:</label>
+          <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="1" onchange="changeVolume(this.value)" style="width: 200px;">
+        </div>
+  
+        <div id="ayahs-container"></div>
+      `;
+  
+      const ayahsContainer = document.getElementById('ayahs-container');
+      window.ayahAudios = []; // Reset previous
+      window.currentAyahIndex = 0;
+  
+      for (let i = 0; i < arabicData.data.ayahs.length; i++) {
+        const ayah = arabicData.data.ayahs[i];
+        const translation = englishData.data.ayahs[i].text;
+  
+        const ayahDiv = document.createElement('div');
+        ayahDiv.className = 'ayah';
+        ayahDiv.innerHTML = `
+          ${ayah.text}
+          <div class="translation">(${ayah.numberInSurah}) ${translation}</div>
+        `;
+        ayahsContainer.appendChild(ayahDiv);
+  
+        // Save audio URLs
+        window.ayahAudios.push(ayah.audio);
+      }
+    }
+  
+    function startRecitation() {
+      if (!window.ayahAudios || window.ayahAudios.length === 0) return;
+  
+      window.currentAyahIndex = 0;
+      recitationAudio = new Audio(window.ayahAudios[0]);
+      recitationAudio.volume = document.getElementById('volume-slider').value;
+  
+      recitationAudio.play();
+      document.getElementById('pause-btn').disabled = false;
+  
+      recitationAudio.addEventListener('ended', () => {
+        window.currentAyahIndex++;
+        if (window.currentAyahIndex < window.ayahAudios.length) {
+          recitationAudio.src = window.ayahAudios[window.currentAyahIndex];
+          recitationAudio.play();
+        } else {
+          alert("🎉 Surah recitation complete!");
+          document.getElementById('pause-btn').disabled = true;
+        }
+      });
+    }
+  
+    function togglePause() {
+      if (!recitationAudio) return;
+  
+      if (isPaused) {
+        recitationAudio.play();
+        document.getElementById('pause-btn').textContent = '⏸ Pause';
+        isPaused = false;
+      } else {
+        recitationAudio.pause();
+        document.getElementById('pause-btn').textContent = '▶️ Resume';
+        isPaused = true;
+      }
+    }
+  
+    function changeVolume(val) {
+      if (recitationAudio) {
+        recitationAudio.volume = val;
+      }
+    }
+  
+    function searchSurah() {
+      const input = document.getElementById('search-surah').value;
+      if (input >= 1 && input <= 114) {
+        loadSurah(input);
+      } else {
+        alert("Please enter a valid Surah number (1-114).");
+      }
+    }
+  
+    function loadLastSurah() {
+      const last = localStorage.getItem("lastSurah");
+      if (last) {
+        loadSurah(last);
+      } else {
+        alert("No last Surah found.");
+      }
+    }
+  
+    fetchSurahs();
+  </script>
+  
+</body>
+</html>
